@@ -1,0 +1,65 @@
+    /* 3D 翻牌 */
+    .perspective {
+      perspective: 1200px;
+    }
+
+    .preserve-3d {
+      transform-style: preserve-3d;
+    }
+
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card {
+      transition: transform 0.7s;
+    }
+
+    /* 简易签到日历样式 */
+    .cal-cell {
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 0.5rem;
+      padding: 0.35rem 0.25rem;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-cell.muted {
+      opacity: 0.45;
+    }
+
+    .cal-cell .day {
+      font-weight: 600;
+    }
+
+    .cal-cell .mark {
+      font-size: 1rem;
+      line-height: 1;
+      margin-top: 0.1rem;
+    }
+
+    /* 美化积分记录表格 */
+    #ledgerList>div {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    #ledgerList>div:last-child {
+      border-bottom: none;
+    }
+
+    /* 一番赏记录表格样式 */
+    #lotteryLogList>div {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    #lotteryLogList>div:last-child {
+      border-bottom: none;
+    }

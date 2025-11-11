@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta content="width=device-width, initial-scale=1" name="viewport">
+
+  <title>🍅 请吃小番茄！</title>
+  <!-- TailwindCSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js for charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="css/basicstyle.css">
+  <link rel="stylesheet" href="css/style.css">
+
+  <style type="text/css">
+    [mt_node=trans_loading]::after {
+      content: '';
+      vertical-align: middle !important;
+      width: 1em !important;
+      height: 1em !important;
+      display: inline-block !important;
+      margin: 0 4px !important;
+      border: 2px rgba(0, 0, 0, 0.25) solid !important;
+      border-top: 2px rgba(0, 0, 0, 1) solid !important;
+      border-radius: 50% !important;
+      padding: 0 !important;
+      -webkit-animation: immersive-translate-loading-animation 0.6s infinite linear !important;
+      animation: immersive-translate-loading-animation 0.6s infinite linear !important;
+    }
+
+    @keyframes immersive-translate-loading-animation {
+      from {
+        transform: rotate(0deg, 0deg, 0deg);
+      }
+
+      to {
+        transform: rotate(359deg, 0deg, 0deg);
+      }
+    }
+  </style>
+  <style type="text/css">
+    [mt_node^=trans] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br text-slate-800 from-rose-50 via-sky-50 to-emerald-50">
+
+
+  <div class="max-w-6xl mx-auto p-3 sm:p-6">
+
+    <!-- 标题 -->
+    <header class="flex items-center justify-between mb-4">
+      <h1 class="text-2xl sm:text-3xl font-extrabold select-none cursor-pointer" id="appTitle">
+        🍅 请吃小番茄！</h1>
+      <div class="flex items-center gap-2 text-sm">
+        <span class="inline-flex items-center gap-1 border rounded px-2 py-1"><span>🪙</span><span
+            id="pointBadge">0</span></span>
+
+        <!-- 设置 -->
+
+        <button class="items-center gap-1 border rounded px-2 py-1 inline-flex" id="devBtn">
+          ⚙ 设置</button>
+      </div>
+    </header>
+
+    <!-- 首页 -->
+    <main class="hiiden space-y-4" id="view-home">
+
+      <!-- 番茄闹钟 -->
+      <section
+        class="overflow-hidden border rounded-xl shadow bg-gradient-to-br from-rose-100 via-orange-100 to-amber-100">
+        <div class="p-3 sm:p-4 border-b grid grid-cols-2 gap-3 items-center justify-between sm:grid">
+          <div class="font-semibold mb-1 sm:text-lg">⏱️ 番茄闹钟</div>
+          <div class="font-semibold mb-1 sm:text-lg justify-self-end border rounded" data-link="help">❓ 帮助</div>
+        </div>
+        <div class="p-3 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+          <div class="flex items-center justify-center">
+            <div class="relative w-52 h-52 sm:w-56 sm:h-56">
+              <div class="absolute inset-0 rounded-full" id="quickRing"
+                style="background:conic-gradient(#fb7185 0deg, rgba(255,255,255,0.6) 0deg)"></div>
+              <div class="absolute inset-3 rounded-full bg-white/80 shadow flex items-center justify-center border">
+                <div class="text-center">
+                  <div class="text-4xl sm:text-5xl font-extrabold tabular-nums" id="quickClock">25:00</div>
+                  <div class="mt-1 text-xs sm:text-sm" id="quickPhase">专注中 🔥</div>
+                  <div class="mt-1 text-xs sm:text-sm" id="quickLoopsStatus">循环：0/4</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3 text-sm sm:text-base ">
+            <!-- 番茄闹钟设置 -->
+            <div class="grid grid-cols-3 gap-3">
+              <label class="block">
+                <span class="block mb-2 text-cente">⏳ 工作/min</span>
+                <input class="w-full border rounded px-2 py-1" id="quickWork" min="0.1" type="number" value="25">
+              </label>
+              <label class="block">
+                <span class="block mb-2 text-cente">☕ 休息/min</span>
+                <input class="w-full border rounded px-2 py-1" id="quickBreak" min="0.1" type="number" value="5">
+              </label>
+              <label class="block">
+                <span class="block mb-2 text-center">🔁 循环次数</span>
+                <input class="w-full border rounded px-2 py-1" id="quickLoops" min="1" type="number" value="4"></label>
+            </div>
+
+            <!-- 完成显示 -->
+
+            <div
+              class="grid grid-cols-2 gap-4 sm:p-4 gird grid-cols-2 flex-wrap items-center gap-2 text-sm sm:text-base">
+              <div class="inline-flex border items-center justify-center rounded px-2 py-1" id="todayCount">今日已完成：0
+              </div>
+              <div class="inline-flex border items-center justify-center rounded px-2 py-1" id="consecBadge">当前番茄钟连续：0
+              </div>
+            </div>
+
+            <!-- 下次获得 -->
+            <div class="block">
+              <span class="bg-white/70 w-full inline-flex flex-col items-center border rounded px-2 py-1">
+                <span class="mb-2 ">🪙 下次获得：</span>
+                <span id="quickPoints">0</span>
+              </span>
+            </div>
+
+            <div class="flex flex-wrap grid grid-cols-2 gap-2">
+              <button class="border rounded px-3 py-2 " id="quickStart">▶️ 开始</button>
+              <button class="border rounded px-3 py-2 hidden" id="quickPause">⏸️ 暂停</button>
+              <button class="border rounded px-3 py-2" id="quickReset">⏮️ 重置</button>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 其他模块 -->
+      <section class="grid gap-4 grid-cols-2 sm:grid-cols-1">
+
+        <a class="block border rounded-xl hover:shadow-xl transition bg-gradient-to-br from-amber-50 to-lime-50"
+          data-link="sign">
+          <div class="px-4 py-3">
+            <div class="py-2 border-b mb-1">
+              <div class="font-semibold sm:text-lg">📅 签到</div>
+            </div>
+            <p class="py-2 text-sm">每日签到，连续越多奖励越高</p>
+          </div>
+        </a>
+
+        <a class="block border rounded-xl hover:shadow-xl transition bg-gradient-to-br from-cyan-50 to-sky-50"
+          data-link="lottery">
+          <div class="px-4 py-3">
+            <div class="py-2 border-b mb-1">
+              <div class="font-semibold sm:text-lg">🎰 一番赏</div>
+            </div>
+
+            <p class="py-2 text-sm">消耗 300 🪙，可自定义</p>
+          </div>
+        </a>
+
+        <a class="block border rounded-xl hover:shadow-xl transition bg-gradient-to-br from-violet-50 to-fuchsia-50"
+          data-link="stats">
+          <div class="px-4 py-3">
+            <div class="py-2 border-b mb-1">
+              <div class="font-semibold sm:text-lg">📈 统计</div>
+            </div>
+            <p class="py-2 text-sm">按小时/周/月查看完成量</p>
+          </div>
+        </a>
+
+        <a class="block border rounded-xl hover:shadow-xl transition bg-gradient-to-br from-green-50 to-emerald-50"
+          data-link="ledger">
+          <div class="px-4 py-3">
+            <div class="py-2 border-b mb-1">
+              <div class="font-semibold sm:text-lg">📒 积分记录</div>
+            </div>
+            <p class="py-2 text-sm">查看积分收支历史</p>
+          </div>
+        </a>
+
+      </section>
+
+
+
+    </main>
+
+    <!-- 帮助页 -->
+    <section class="hidden" id="view-help">
+      <div class="mb-3">
+        <button class="border rounded px-3 py-2" data-home="">🏠 返回首页</button>
+      </div>
+      <div class="border rounded-xl">
+        <div class="p-3 border-b font-semibold">❓ 帮助</div>
+        <div class="p-4 text-sm space-y-4">
+          <div>
+            <h2 class="font-semibold mb-2">💡 本网站功能</h2>
+            <p>基于一番赏抽奖系统的番茄闹钟激励学习</p>
+          </div>
+          <div>
+            <h2 class="font-semibold mb-2">💡 获得🪙的方式？</h2>
+            <p>积分可以通过完成番茄钟和签到获得，并且都有连续奖励机制。</p>
+            <h3 class="font-semibold mb-1">番茄闹钟的奖励机制如下：</h3>
+            <p>①每完成一个闹钟，奖励50积分，连续完成n个闹钟则额外奖励(n-1)^2*5个积分；</p>
+            <p>②每完成一个闹钟，有5%的概率额外奖励100，有10%的概率奖励10；</p>
+            <p>③当天完完成闹钟总数为i，i=3时额外奖励25，i=6时额外奖励75，i=8时而外奖励100。</p>
+          </div>
+          <div>
+            <h2 class="font-semibold mb-2">💡如何抽奖？</h2>
+            <p>进入“一番赏”页面，消耗 300 积分即可进行抽奖。</p>
+          </div>
+          <div>
+            <h2 class="font-semibold mb-2">💡其他问题/建议</h2>
+            <p>如有其他问题/建议，请联系开发者。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 签到页 -->
+    <section class="hidden" id="view-sign">
+      <div class="mb-3"><button class="border rounded px-3 py-2" data-home="">🏠 返回首页</button></div>
+      <div class="border rounded-xl">
+        <div class="p-3 border-b font-semibold">📅 签到系统</div>
+        <div class="p-4 space-y-3">
+
+          <div class="flex gap-2 items-center grid flex-wrap text-sm">
+            <span class="inline-flex items-center border rounded px-2 py-1" id="signLast">上次签到：—</span>
+            <span class="inline-flex items-center border rounded px-2 py-1" id="signStreak">连续：0 天（上限 30）</span>
+            <span class="inline-flex items-center border rounded px-2 py-1" id="signTotal">累计签到：0 天</span>
+          </div>
+
+          <button class="border rounded px-2 py-2" id="btnSign">✒ 今日签到</button>
+
+          <div class="border rounded p-3">
+            <div class="font-semibold mb-2">规则</div>
+            <li class="text-sm text-slate-600 mb-1">每天签到1次，获得 <b>10</b> 金币</li>
+            <li class="text-sm text-slate-600">若连续 j 天则获得 <b>jx10 </b> 金币（j上限30）</li>
+          </div>
+
+          <div class="border rounded p-3 mt-3">
+            <div class="flex items-center justify-between mb-2">
+              <button class="border rounded px-2 py-1 text-sm" id="calPrev">← 上月</button>
+              <div class="font-semibold" id="calTitle">2025 年 10 月</div>
+              <button class="border rounded px-2 py-1 text-sm" id="calNext">下月 →</button>
+            </div>
+            <div class="grid grid-cols-7 text-center text-xs text-slate-500">
+              <div class="py-1">日</div>
+              <div class="py-1">一</div>
+              <div class="py-1">二</div>
+              <div class="py-1">三</div>
+              <div class="py-1">四</div>
+              <div class="py-1">五</div>
+              <div class="py-1">六</div>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-sm" id="calGrid">
+              <div class="cal-cell muted">
+                <div class="day">28</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell muted">
+                <div class="day">29</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell muted">
+                <div class="day">30</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">1</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">2</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">3</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">4</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">5</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">6</div>
+                <div class="mark">•</div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">7</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">8</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">9</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">10</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">11</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">12</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">13</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">14</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">15</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">16</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">17</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">18</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">19</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">20</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">21</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">22</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">23</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">24</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">25</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">26</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">27</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">28</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">29</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">30</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell">
+                <div class="day">31</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell muted">
+                <div class="day">1</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell muted">
+                <div class="day">2</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell muted">
+                <div class="day">3</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell muted">
+                <div class="day">4</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell muted">
+                <div class="day">5</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell muted">
+                <div class="day">6</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell muted">
+                <div class="day">7</div>
+                <div class="mark"></div>
+              </div>
+              <div class="cal-cell muted">
+                <div class="day">8</div>
+                <div class="mark"></div>
+              </div>
+            </div>
+            <div class="text-xs text-slate-500 mt-2">✅ 表示当日已签到；可左右切换月份查看历史。</div>
+          </div>
+          <div class="border rounded p-3 mt-3">
+            <div class="font-semibold mb-1">连续统计</div>
+            <div class="text-sm space-y-1">
+              <div id="streakMax">最长连续：—</div>
+              <div class="text-slate-600 text-xs" id="streakBreaks">断点：无</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 抽奖页 -->
+    <section class="hidden" id="view-lottery">
+      <div class="mb-3"><button class="border rounded px-3 py-2" data-home="">🏠 返回首页</button></div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="border rounded-xl">
+          <div class="p-3 sm:p-4 border-b grid grid-cols-2 gap-3 items-center justify-between sm:grid">
+            <div class="font-semibold mb-1 sm:text-lg">🎰 一番赏</div>
+            <button class="border rounded p-1" id="btnPool">🔧 设置奖池</button>
+          </div>
+          <div class="p-4 space-y-4">
+            <!-- 当前奖池标题 -->
+            <div class="text-center font-bold text-lg" id="currentPoolTitle">当前奖池：默认奖池</div>
+            <div class="flex justify-center gap-4">
+              <span class="inline-flex items-center border rounded px-2 py-1">A 3% / B 8.5% / C 88.5%</span>
+            </div>
+            <!-- 切换奖池按钮 -->
+            <div class="flex justify-center gap-4">
+              <button class="border rounded px-3 py-2" id="prevPoolBtn">⬅️ 切换奖池</button>
+              <button class="border rounded px-3 py-2" id="nextPoolBtn">切换奖池 ➡️</button>
+            </div>
+
+            <div
+              class="h-48 rounded-2xl bg-gradient-to-br from-white to-slate-50 border relative grid place-items-center perspective">
+              <div class="w-64 h-36 preserve-3d flip-card" id="flipWrap">
+                <div
+                  class="absolute inset-0 rounded-xl bg-white/90 border shadow grid place-items-center backface-hidden">
+                  <span class="text-2xl select-none">会抽出什么呢 ❓</span>
+                </div>
+                <div
+                  class="absolute inset-0 rounded-xl bg-amber-50 border shadow grid place-items-center backface-hidden rotate-y-180">
+                  <div class="text-center space-y-2 hidden" id="lotteryResult">
+                    <div class="text-sm text-slate-500">抽到的是！</div>
+                    <div class="text-2xl font-bold flex items-center justify-center gap-2">
+                      <span>👑</span>
+                      <span id="lotteryPrize">—</span>
+                      <span class="inline-flex items-center border rounded px-2 py-1" id="lotteryTier">A赏</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-center gap-4">
+              <button class="border rounded px-3 py-2" id="btnDraw">⭐ 单抽 300🪙</button>
+              <button class="border rounded px-3 py-2" id="btnDraw10">🌟 10连！ 3000🪙</button>
+            </div>
+            <div class="flex justify-center items-center">
+              <button class="border rounded px-3 py-2" id="btnLotteryLog">📒 抽奖记录</button>
+            </div>
+
+            <div class="mt-3 border rounded-xl bg-white/70 p-3 hidden" id="lotteryLogPanel">
+              <div class="flex items-center justify-between mb-2">
+                <div class="font-semibold">抽奖记录</div><button class="border rounded px-2 py-1 text-sm"
+                  id="btnLotteryLogClose">关闭</button>
+              </div>
+              <div class="flex text-xs font-medium bg-slate-200 text-slate-700 rounded-t" id="lotteryLogHeader">
+                <div class="flex-1 py-2 text-center">时间</div>
+                <div class="flex-1 py-2 text-center">奖项</div>
+                <div class="flex-1 py-2 text-center">奖品</div>
+              </div>
+              <div class="text-sm" id="lotteryLogList"></div>
+            </div>
+          </div>
+        </div>
+        <div class="border rounded-xl">
+          <div class="p-3 border-b font-semibold">说明</div>
+          <div class="p-4 text-sm text-slate-600 space-y-2">
+            <li class="text-sm text-slate-600 mb-1">先按 A/B/C 概率决定类别，再在该类内等概率选择一个奖品。</li>
+            <li class="text-sm text-slate-600 mb-1">A赏3% ｜ B赏8.5% ｜ C赏88.5%。类内奖品可自定义，个数不限，概率自动均分。</li>
+            </li>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 动态生成奖池列表 -->
+    <section class="hidden" id="view-pool-settings">
+      <div class="mb-3 flex justify-between">
+        <button class="border rounded px-3 py-2" data-home="">🏠 返回首页</button>
+        <button class="border rounded px-3 py-2" id="btnBackToLottery">🎰 返回一番赏</button>
+      </div>
+      <div class="border rounded-xl justify-center gap-4">
+        <div class="p-3 sm:p-4 border-b grid grid-cols-2 gap-3 items-center justify-between sm:grid">
+          <div class="font-semibold mb-1 sm:text-lg">🔧 设置奖池</div>
+        </div>
+        <div id="poolList" class="space-y-4"></div>
+        <div class="flex justify-center items-center p-4">
+          <button id="addPoolBtn" class="border rounded px-3 py-2 bg-amber-50 bt-5">➕ 添加奖池</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 统计页 -->
+    <section class="hidden" id="view-stats">
+      <div class="mb-3"><button class="border rounded px-3 py-2" data-home="">🏠 返回首页</button></div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="border rounded-xl">
+          <div class="p-3 border-b font-semibold">当日 · 按小时</div>
+          <div class="p-4 h-[260px]"><canvas id="chartHour"></canvas></div>
+        </div>
+        <div class="border rounded-xl">
+          <div class="p-3 border-b font-semibold">最近 7 天</div>
+          <div class="p-4 h-[260px]"><canvas id="chart7"></canvas></div>
+        </div>
+        <div class="border rounded-xl md:col-span-2">
+          <div class="p-3 border-b font-semibold">当月</div>
+          <div class="p-4 h-[260px]"><canvas id="chartMonth"></canvas></div>
+        </div>
+        <div class="border rounded-xl md:col-span-2">
+          <div class="p-3 border-b font-semibold">积分收支与来源</div>
+          <div class="p-4 h-[260px]"><canvas id="chartLedger"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- 积分收支历史 -->
+    <section class="hidden" id="view-ledger">
+      <div class="mb-3"><button class="border rounded px-3 py-2" data-home="">🏠 返回首页</button></div>
+      <div class="border rounded-xl bg-white/70 p-3">
+        <div class="flex items-center justify-between mb-2">
+          <div class="font-semibold">积分收支历史</div>
+        </div>
+        <div class="mb-2 grid grid-cols-1 sm:grid-cols-2 gap-2" id="ledgerToolbar">
+          <div class="flex flex-wrap items-center gap-2 text-sm"><label
+              class="flex items-center gap-2"><span>来源</span><select class="border rounded px-2 py-1" id="ledgerFilter">
+                <option value="ALL">全部</option>
+              </select></label><label class="flex items-center gap-2"><span>时间</span><select
+                class="border rounded px-2 py-1" id="timeRange">
+                <option value="ALL">全部</option>
+                <option value="LAST7">最近7天</option>
+                <option value="MONTH">本月</option>
+                <option value="CUSTOM">自定义</option>
+              </select></label>
+            <div class="hidden items-center gap-2" id="customDates"><input class="border rounded px-2 py-1"
+                id="dateFrom" type="date"><input class="border rounded px-2 py-1" id="dateTo" type="date"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 justify-start sm:justify-end text-sm"><label
+              class="flex items-center gap-2"><span>排序</span><select class="border rounded px-2 py-1" id="sortField">
+                <option value="time">时间</option>
+                <option value="delta">变动</option>
+              </select><select class="border rounded px-2 py-1" id="sortOrder">
+                <option value="desc">降序</option>
+                <option value="asc">升序</option>
+              </select></label><button class="border rounded px-3 py-2" id="exportCSV">⬇️ 导出 CSV</button></div>
+        </div>
+        <div class="mb-2 flex items-center gap-2 text-sm"><label
+            class="flex items-center gap-2"><span>来源筛选</span></label></div>
+        <div class="flex text-xs font-medium bg-slate-200 text-slate-700 rounded-t" id="ledgerHeader">
+          <div class="flex-1 text-center flex-1 py-2 text-center">时间</div>
+          <div class="flex-1 text-center flex-1 py-2 text-center">项目</div>
+          <div class="flex-1 text-center flex-1 py-2 text-center">变动</div>
+        </div>
+        <div class="text-sm divide-y" id="ledgerList"></div>
+        <div class="text-xs text-slate-500 mt-1">最近记录在上；正数为获得积分，负数为消耗。</div>
+      </div>
+    </section>
+
+    <!-- 管理面板 -->
+    <section class="hidden" id="view-dev">
+      <div class="mb-3"><button class="border rounded px-3 py-2" data-home="">🏠 返回首页</button></div>
+      <div class="border rounded-xl mb-5">
+        <div class="p-3 border-b font-semibold">⚙ 设置</div>
+
+        <!-- 颜色调整 -->
+        <div class="mb-5">
+          <div class="p-3 space-y-4">
+            <div class="border rounded p-4 bg-white/70">
+              <div class="py-1 font-semibold mb-2">📌 外观和声音</div>
+              <div class="border-b mb-4 "></div>
+              <div class="flex flex-col items-center gap-4">
+                <div class="border rounded p-2 flex items-center gap-4 mb-2">
+                  <span>🎨 主题</span>
+                  <select class="border rounded px-2 py-1" id="themeSelect">
+                    <option value="sunset">日落</option>
+                    <option value="ocean">海洋</option>
+                    <option value="aurora">极光</option>
+                    <option value="candy">糖果</option>
+                    <option value="mono">柔灰</option>
+                  </select>
+                </div>
+                <div class="border rounded p-2 flex items-center gap-11">
+                  <span>🔊 声音开关</span>
+                  <label class="flex items-center">
+                    <input checked="" id="soundToggle" type="checkbox">
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="border-b mb-4"></div>
+
+
+
+
+          <!-- 开发者模式 -->
+          <div class="mb-5">
+            <div class="p-3 space-y-4">
+              <div class="border rounded p-4 bg-white/70">
+                <div class="py-1 font-semibold mb-2">🔧 开发者模式</div>
+                <div class="border-b mb-4"></div>
+                <div id="devStatus" class=" p-2 text-sm text-slate-600 flex items-center justify-between">
+                  <span id="devStatusText" class="text-red-600">🔒 未解锁开发者模式，以下功能不可使用。</span>
+                  <button id="devLockBtn" class="border rounded px-3 py-1 text-red-600 hidden">关闭开发者模式</button>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-3 mt-4">
+                  <label class="block">
+                    <span class="block mb-1">调整积分（可正可负）</span>
+                    <input class="w-full border rounded px-2 py-1" id="devPts" type="number" value="0">
+                  </label>
+                  <label class="block">
+                    <span class="block mb-1">追加番茄完成记录数量</span>
+                    <input class="w-full border rounded px-2 py-1 " id="devPomos" min="0" type="number" value="0">
+                  </label>
+                  <div class="flex justify-center items-end">
+                    <button class="border rounded px-3 py-2" id="devApply">
+                      应用更改
+                    </button>
+                  </div>
+                </div>
+                <div class="border rounded p-3 text-sm text-slate-600 mt-4">
+                  <div class="font-semibold mb-2">⚠️ 警告</div>
+                  <p>开发者模式仅供测试与调试使用，滥用可能导致数据异常或不可预期的行为。</p>
+                  <p>请谨慎操作，建议在操作前备份数据。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="border-b mb-4"></div>
+
+          <!-- 关于 -->
+          <div class="mb-2">
+            <div class="p-3 space-y-2">
+              <div class="border rounded p-4 bg-white/70">
+                <div class="py-1 font-semibold mb-2">❓ 关于</div>
+                <div class="border-b mb-4"></div>
+                <div class="text-sm text-slate-600 space-y-2">
+                  <div>名称： 请吃小番茄/TomatoBites</span></div>
+                  <div>版本： v1.1.0</span></div>
+                  <div>
+                    Github：
+                    <a class="text-blue-600 underline" href="https://github.com/karakarakarakan/TomatoBites"
+                      target="_blank" rel="noopener">
+                      TomatoBites
+                    </a>
+                  </div>
+                  <div>
+                    创意来源感谢😗❤️！：
+                    <a class="text-blue-600 underline" href="http://xhslink.com/o/Y6aBXTZpCa" target="_blank"
+                      rel="noopener">
+                      @竹土土今天好好生活了吗
+                    </a>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="border-b mb-4"></div>
+
+          <!-- 清空数据 -->
+          <div class="flex justify-center mt-3 mb-3 ">
+            <button class="border rounded px-3 py-2 text-red-600 " id="devClear">
+              🗑️ 清空本地数据
+            </button>
+          </div>
+
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="mt-10 text-center text-sm text-slate-500">© <span id="year">2025</span> 🍅请吃小番茄/TomatoBites</footer>
+
+  </div>
+
+  <!-- 自定义提示弹窗 -->
+  <div id="customAlert" class="fixed inset-0 bg-black/30 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl p-5 shadow text-center min-w-[200px]">
+      <div id="customAlertMsg" class="mb-3"></div>
+      <button id="customAlertBtn" class="border rounded px-4 py-2 bg-amber-50">确定</button>
+    </div>
+  </div>
+
+  <!-- 开发者模式密码弹窗 -->
+  <div id="devPwdDialog" class="fixed inset-0 bg-black/30 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl p-5 shadow text-center min-w-[220px]">
+      <div class="mb-3 font-semibold">请输入开发者模式密码</div>
+      <input id="devPwdInput" type="password" class="border rounded px-3 py-2 w-full mb-3" placeholder="密码">
+      <div class="flex justify-center gap-3">
+        <button id="devPwdCancel" class="border rounded px-4 py-2 bg-slate-200">取消</button>
+        <button id="devPwdOk" class="border rounded px-4 py-2 bg-amber-50">确定</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 脚本 -->
+  <script src="js/script.js"></script>
+</body>
+
+</html>
